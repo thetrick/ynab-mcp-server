@@ -24,7 +24,6 @@ export async function execute(input: ImportTransactionsInput, api: ynab.API) {
   try {
     const budgetId = getBudgetId(input.budgetId);
 
-    console.error(`Importing transactions for budget ${budgetId}`);
     const response = await api.transactions.importTransactions(budgetId);
 
     return {
@@ -41,7 +40,7 @@ export async function execute(input: ImportTransactionsInput, api: ynab.API) {
       }],
     };
   } catch (error) {
-    console.error("Error importing transactions:", error);
+    console.error("Error importing transactions:", error instanceof Error ? error.message : "Unknown error");
     return {
       content: [{
         type: "text" as const,

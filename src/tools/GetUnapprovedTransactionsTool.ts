@@ -24,8 +24,6 @@ export async function execute(input: GetUnapprovedTransactionsInput, api: ynab.A
   try {
     const budgetId = getBudgetId(input.budgetId);
 
-    console.error(`Getting unapproved transactions for budget ${budgetId}`);
-
     const response = await api.transactions.getTransactions(
       budgetId,
       undefined,
@@ -57,7 +55,7 @@ export async function execute(input: GetUnapprovedTransactionsInput, api: ynab.A
       }, null, 2) }]
     };
   } catch (error) {
-    console.error("Error getting unapproved transactions:", error);
+    console.error("Error getting unapproved transactions:", error instanceof Error ? error.message : "Unknown error");
     return {
       content: [{ type: "text" as const, text: JSON.stringify({
         success: false,

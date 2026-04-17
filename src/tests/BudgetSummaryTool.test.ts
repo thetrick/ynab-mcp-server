@@ -132,7 +132,8 @@ describe('BudgetSummaryTool', () => {
       expect(mockApi.months.getBudgetMonth).toHaveBeenCalledWith('test-budget-id', 'current');
 
       const parsedResult = JSON.parse(result.content[0].text);
-      expect(parsedResult).toHaveProperty('monthBudget');
+      expect(parsedResult).toHaveProperty('month');
+      expect(parsedResult).toHaveProperty('categories');
       expect(parsedResult).toHaveProperty('accounts');
       expect(parsedResult).toHaveProperty('note', 'Divide all numbers by 1000 to get the balance in dollars.');
 
@@ -140,6 +141,10 @@ describe('BudgetSummaryTool', () => {
       expect(parsedResult.accounts).toHaveLength(2);
       expect(parsedResult.accounts[0].name).toBe('Checking Account');
       expect(parsedResult.accounts[1].name).toBe('Savings Account');
+
+      // Should only include filtered fields, not raw API data
+      expect(parsedResult.accounts[0]).not.toHaveProperty('direct_import_linked');
+      expect(parsedResult.accounts[0]).not.toHaveProperty('last_reconciled_at');
     });
 
     it('should successfully get budget summary with custom month', async () => {

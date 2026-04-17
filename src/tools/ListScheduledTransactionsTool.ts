@@ -24,7 +24,6 @@ export async function execute(input: ListScheduledTransactionsInput, api: ynab.A
   try {
     const budgetId = getBudgetId(input.budgetId);
 
-    console.error(`Listing scheduled transactions for budget ${budgetId}`);
     const response = await api.scheduledTransactions.getScheduledTransactions(budgetId);
 
     // Filter and format scheduled transactions
@@ -57,7 +56,7 @@ export async function execute(input: ListScheduledTransactionsInput, api: ynab.A
       }],
     };
   } catch (error) {
-    console.error("Error listing scheduled transactions:", error);
+    console.error("Error listing scheduled transactions:", error instanceof Error ? error.message : "Unknown error");
     return {
       content: [{
         type: "text" as const,

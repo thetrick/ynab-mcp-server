@@ -65,7 +65,7 @@ export async function execute(input: UpdateCategoryBudgetInput, api: ynab.API) {
       }],
     };
   } catch (error) {
-    console.error("Error updating category budget:", error);
+    console.error("Error updating category budget:", error instanceof Error ? error.message : "Unknown error");
     return {
       content: [{
         type: "text" as const,

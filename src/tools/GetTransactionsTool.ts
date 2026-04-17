@@ -128,7 +128,7 @@ export async function execute(input: GetTransactionsInput, api: ynab.API) {
       }],
     };
   } catch (error) {
-    console.error("Error getting transactions:", error);
+    console.error("Error getting transactions:", error instanceof Error ? error.message : "Unknown error");
     return {
       content: [{
         type: "text" as const,

@@ -24,7 +24,6 @@ export async function execute(input: ListPayeesInput, api: ynab.API) {
   try {
     const budgetId = getBudgetId(input.budgetId);
 
-    console.error(`Listing payees for budget ${budgetId}`);
     const response = await api.payees.getPayees(budgetId);
 
     // Filter out deleted payees and format the response
@@ -46,7 +45,7 @@ export async function execute(input: ListPayeesInput, api: ynab.API) {
       }],
     };
   } catch (error) {
-    console.error("Error listing payees:", error);
+    console.error("Error listing payees:", error instanceof Error ? error.message : "Unknown error");
     return {
       content: [{
         type: "text" as const,

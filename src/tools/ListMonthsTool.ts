@@ -24,7 +24,6 @@ export async function execute(input: ListMonthsInput, api: ynab.API) {
   try {
     const budgetId = getBudgetId(input.budgetId);
 
-    console.error(`Listing months for budget ${budgetId}`);
     const response = await api.months.getBudgetMonths(budgetId);
 
     // Format the months
@@ -48,7 +47,7 @@ export async function execute(input: ListMonthsInput, api: ynab.API) {
       }],
     };
   } catch (error) {
-    console.error("Error listing months:", error);
+    console.error("Error listing months:", error instanceof Error ? error.message : "Unknown error");
     return {
       content: [{
         type: "text" as const,

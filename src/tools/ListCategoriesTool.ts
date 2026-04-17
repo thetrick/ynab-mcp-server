@@ -24,7 +24,6 @@ export async function execute(input: ListCategoriesInput, api: ynab.API) {
   try {
     const budgetId = getBudgetId(input.budgetId);
 
-    console.error(`Listing categories for budget ${budgetId}`);
     const response = await api.categories.getCategories(budgetId);
 
     // Format the response with category groups and their categories
@@ -64,7 +63,7 @@ export async function execute(input: ListCategoriesInput, api: ynab.API) {
       }],
     };
   } catch (error) {
-    console.error("Error listing categories:", error);
+    console.error("Error listing categories:", error instanceof Error ? error.message : "Unknown error");
     return {
       content: [{
         type: "text" as const,

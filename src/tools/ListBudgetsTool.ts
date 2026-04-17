@@ -16,8 +16,6 @@ export async function execute(_input: Record<string, unknown>, api: ynab.API) {
 
     console.error("Listing budgets");
     const budgetsResponse = await api.budgets.getBudgets();
-    console.error(`Found ${budgetsResponse.data.budgets.length} budgets`);
-
     const budgets = budgetsResponse.data.budgets.map((budget) => ({
       id: budget.id,
       name: budget.name,
@@ -27,7 +25,7 @@ export async function execute(_input: Record<string, unknown>, api: ynab.API) {
       content: [{ type: "text" as const, text: JSON.stringify(budgets, null, 2) }]
     };
   } catch (error: unknown) {
-    console.error("Error listing budgets:", error);
+    console.error("Error listing budgets:", error instanceof Error ? error.message : "Unknown error");
     return {
       content: [{ type: "text" as const, text: JSON.stringify({
         success: false,

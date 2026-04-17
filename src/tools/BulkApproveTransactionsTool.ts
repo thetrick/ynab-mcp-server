@@ -64,7 +64,7 @@ export async function execute(input: BulkApproveTransactionsInput, api: ynab.API
       }],
     };
   } catch (error) {
-    console.error("Error bulk approving transactions:", error);
+    console.error("Error bulk approving transactions:", error instanceof Error ? error.message : "Unknown error");
     return {
       content: [{
         type: "text" as const,

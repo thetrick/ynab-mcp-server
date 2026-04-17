@@ -46,7 +46,7 @@ export async function execute(input: DeleteTransactionInput, api: ynab.API) {
       }],
     };
   } catch (error) {
-    console.error("Error deleting transaction:", error);
+    console.error("Error deleting transaction:", error instanceof Error ? error.message : "Unknown error");
     return {
       content: [{
         type: "text" as const,

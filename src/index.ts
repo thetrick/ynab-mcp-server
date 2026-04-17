@@ -26,8 +26,18 @@ const server = new McpServer({
   version: "0.1.2",
 });
 
+// Validate YNAB API token
+const YNAB_API_TOKEN = process.env.YNAB_API_TOKEN;
+if (!YNAB_API_TOKEN) {
+  console.error("FATAL: YNAB_API_TOKEN environment variable is not set. Exiting.");
+  process.exit(1);
+}
+
 // Initialize YNAB API
-const api = new ynab.API(process.env.YNAB_API_TOKEN || "");
+const api = new ynab.API(YNAB_API_TOKEN);
+
+// Read-only mode: disable write tools when YNAB_READ_ONLY is set
+const readOnly = process.env.YNAB_READ_ONLY === "true";
 
 // Register all tools
 server.registerTool(ListBudgetsTool.name, {
@@ -48,35 +58,54 @@ server.registerTool(BudgetSummaryTool.name, {
   inputSchema: BudgetSummaryTool.inputSchema,
 }, async (input) => BudgetSummaryTool.execute(input, api));
 
-server.registerTool(CreateTransactionTool.name, {
-  title: "Create Transaction",
-  description: CreateTransactionTool.description,
-  inputSchema: CreateTransactionTool.inputSchema,
-}, async (input) => CreateTransactionTool.execute(input, api));
+// Write tools - only registered when not in read-only mode
+if (!readOnly) {
+  server.registerTool(CreateTransactionTool.name, {
+    title: "Create Transaction",
+    description: CreateTransactionTool.description,
+    inputSchema: CreateTransactionTool.inputSchema,
+  }, async (input) => CreateTransactionTool.execute(input, api));
 
-server.registerTool(ApproveTransactionTool.name, {
-  title: "Approve Transaction",
-  description: ApproveTransactionTool.description,
-  inputSchema: ApproveTransactionTool.inputSchema,
-}, async (input) => ApproveTransactionTool.execute(input, api));
+  server.registerTool(ApproveTransactionTool.name, {
+    title: "Approve Transaction",
+    description: ApproveTransactionTool.description,
+    inputSchema: ApproveTransactionTool.inputSchema,
+  }, async (input) => ApproveTransactionTool.execute(input, api));
 
-server.registerTool(UpdateCategoryBudgetTool.name, {
-  title: "Update Category Budget",
-  description: UpdateCategoryBudgetTool.description,
-  inputSchema: UpdateCategoryBudgetTool.inputSchema,
-}, async (input) => UpdateCategoryBudgetTool.execute(input, api));
+  server.registerTool(UpdateCategoryBudgetTool.name, {
+    title: "Update Category Budget",
+    description: UpdateCategoryBudgetTool.description,
+    inputSchema: UpdateCategoryBudgetTool.inputSchema,
+  }, async (input) => UpdateCategoryBudgetTool.execute(input, api));
 
-server.registerTool(UpdateTransactionTool.name, {
-  title: "Update Transaction",
-  description: UpdateTransactionTool.description,
-  inputSchema: UpdateTransactionTool.inputSchema,
-}, async (input) => UpdateTransactionTool.execute(input, api));
+  server.registerTool(UpdateTransactionTool.name, {
+    title: "Update Transaction",
+    description: UpdateTransactionTool.description,
+    inputSchema: UpdateTransactionTool.inputSchema,
+  }, async (input) => UpdateTransactionTool.execute(input, api));
 
-server.registerTool(BulkApproveTransactionsTool.name, {
-  title: "Bulk Approve Transactions",
-  description: BulkApproveTransactionsTool.description,
-  inputSchema: BulkApproveTransactionsTool.inputSchema,
-}, async (input) => BulkApproveTransactionsTool.execute(input, api));
+  server.registerTool(BulkApproveTransactionsTool.name, {
+    title: "Bulk Approve Transactions",
+    description: BulkApproveTransactionsTool.description,
+    inputSchema: BulkApproveTransactionsTool.inputSchema,
+  }, async (input) => BulkApproveTransactionsTool.execute(input, api));
+
+  server.registerTool(DeleteTransactionTool.name, {
+    title: "Delete Transaction",
+    description: DeleteTransactionTool.description,
+    inputSchema: DeleteTransactionTool.inputSchema,
+  }, async (input) => DeleteTransactionTool.execute(input, api));
+
+  server.registerTool(ImportTransactionsTool.name, {
+    title: "Import Transactions",
+    description: ImportTransactionsTool.description,
+    inputSchema: ImportTransactionsTool.inputSchema,
+  }, async (input) => ImportTransactionsTool.execute(input, api));
+
+  console.error("YNAB MCP server: write tools enabled");
+} else {
+  console.error("YNAB MCP server: read-only mode (write tools disabled)");
+}
 
 server.registerTool(ListPayeesTool.name, {
   title: "List Payees",
@@ -89,12 +118,6 @@ server.registerTool(GetTransactionsTool.name, {
   description: GetTransactionsTool.description,
   inputSchema: GetTransactionsTool.inputSchema,
 }, async (input) => GetTransactionsTool.execute(input, api));
-
-server.registerTool(DeleteTransactionTool.name, {
-  title: "Delete Transaction",
-  description: DeleteTransactionTool.description,
-  inputSchema: DeleteTransactionTool.inputSchema,
-}, async (input) => DeleteTransactionTool.execute(input, api));
 
 server.registerTool(ListCategoriesTool.name, {
   title: "List Categories",
@@ -113,12 +136,6 @@ server.registerTool(ListScheduledTransactionsTool.name, {
   description: ListScheduledTransactionsTool.description,
   inputSchema: ListScheduledTransactionsTool.inputSchema,
 }, async (input) => ListScheduledTransactionsTool.execute(input, api));
-
-server.registerTool(ImportTransactionsTool.name, {
-  title: "Import Transactions",
-  description: ImportTransactionsTool.description,
-  inputSchema: ImportTransactionsTool.inputSchema,
-}, async (input) => ImportTransactionsTool.execute(input, api));
 
 server.registerTool(ListMonthsTool.name, {
   title: "List Months",

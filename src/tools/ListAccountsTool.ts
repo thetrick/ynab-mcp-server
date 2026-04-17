@@ -27,7 +27,6 @@ export async function execute(input: ListAccountsInput, api: ynab.API) {
     const budgetId = getBudgetId(input.budgetId);
     const includeClosedAccounts = input.includeClosedAccounts ?? false;
 
-    console.error(`Listing accounts for budget ${budgetId}`);
     const response = await api.accounts.getAccounts(budgetId);
 
     // Filter and format accounts
@@ -55,7 +54,7 @@ export async function execute(input: ListAccountsInput, api: ynab.API) {
       }],
     };
   } catch (error) {
-    console.error("Error listing accounts:", error);
+    console.error("Error listing accounts:", error instanceof Error ? error.message : "Unknown error");
     return {
       content: [{
         type: "text" as const,

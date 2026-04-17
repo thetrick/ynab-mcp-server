@@ -61,7 +61,7 @@ export async function execute(input: ApproveTransactionInput, api: ynab.API) {
       }, null, 2) }]
     };
   } catch (error) {
-    console.error("Error approving transaction:", error);
+    console.error("Error approving transaction:", error instanceof Error ? error.message : "Unknown error");
     return {
       content: [{ type: "text" as const, text: JSON.stringify({
         success: false,

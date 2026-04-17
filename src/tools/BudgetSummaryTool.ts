@@ -27,7 +27,6 @@ export async function execute(input: BudgetSummaryInput, api: ynab.API) {
     const budgetId = getBudgetId(input.budgetId);
     const month = input.month || "current";
 
-    console.error(`Getting accounts and categories for budget ${budgetId} and month ${month}`);
     const accountsResponse = await api.accounts.getAccounts(budgetId);
     const accounts = accountsResponse.data.accounts.filter(
       (account) => account.deleted === false && account.closed === false
@@ -40,15 +39,40 @@ export async function execute(input: BudgetSummaryInput, api: ynab.API) {
         (category) => category.deleted === false && category.hidden === false
       );
 
+    const monthData = monthBudget.data.month;
+
     return {
       content: [{ type: "text" as const, text: JSON.stringify({
-        monthBudget: monthBudget.data.month,
-        accounts: accounts,
+        month: monthData.month,
+        income: monthData.income,
+        budgeted: monthData.budgeted,
+        activity: monthData.activity,
+        to_be_budgeted: monthData.to_be_budgeted,
+        age_of_money: monthData.age_of_money,
+        categories: categories.map((c) => ({
+          id: c.id,
+          name: c.name,
+          category_group_id: c.category_group_id,
+          budgeted: c.budgeted,
+          activity: c.activity,
+          balance: c.balance,
+          goal_type: c.goal_type,
+          goal_percentage_complete: c.goal_percentage_complete,
+        })),
+        accounts: accounts.map((a) => ({
+          id: a.id,
+          name: a.name,
+          type: a.type,
+          balance: a.balance,
+          cleared_balance: a.cleared_balance,
+          uncleared_balance: a.uncleared_balance,
+          on_budget: a.on_budget,
+        })),
         note: "Divide all numbers by 1000 to get the balance in dollars.",
       }, null, 2) }]
     };
   } catch (error: unknown) {
-    console.error("Error getting budget summary:", error);
+    console.error("Error getting budget summary:", error instanceof Error ? error.message : "Unknown error");
     return {
       content: [{ type: "text" as const, text: JSON.stringify({
         success: false,
