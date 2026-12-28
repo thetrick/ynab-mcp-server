@@ -17,7 +17,7 @@ npm run test:coverage # Run tests with coverage report
 
 ## Git Best Practices
 
-ALWAYS use conventional commits format (Refer to https://www.conventionalcommits.org/en/v1.0.0/) when creating git commit messages.
+Use conventional commits format (Refer to https://www.conventionalcommits.org/en/v1.0.0/) when creating git commit messages.
 
 ## Architecture Overview
 
